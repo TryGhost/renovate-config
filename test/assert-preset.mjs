@@ -167,6 +167,20 @@ function assertQuietPolicy(shallowConfig, fullConfig) {
             rule.schedule?.[0] === weeklySchedule[0],
         'the weekly vitest schedule'
     );
+    const toolingRule = findRule(
+        rules,
+        (rule) => rule.groupName === 'Test and lint tooling',
+        'the weekly test and lint tooling group'
+    );
+    assert.deepEqual(toolingRule.schedule, weeklySchedule);
+    assert.deepEqual(toolingRule.matchUpdateTypes, ['minor', 'patch']);
+    assert.ok(!toolingRule.matchPackageNames.some((name) => name.startsWith('@types/')), 'type packages stay in the Types packages group');
+    assert.ok(toolingRule.matchDepTypes.includes('pnpm.catalog.default'), 'the default pnpm catalog joins the tooling group');
+    assert.ok(!toolingRule.matchDepTypes.some((depType) => depType.startsWith('pnpm.catalog.') && depType !== 'pnpm.catalog.default'), 'named pnpm catalogs keep their own lanes');
+    for (const name of ['oxfmt', 'vitest']) {
+        const index = rules.findIndex((rule) => rule.matchPackageNames?.includes(name) && rule !== toolingRule);
+        assert.ok(index < rules.indexOf(toolingRule), `${name}'s weekly rule must come first so it folds into the tooling group`);
+    }
     findRule(
         rules,
         (rule) => rule.matchPackageNames?.includes('@elastic/elasticsearch') &&
@@ -242,13 +256,13 @@ function assertConfigSpecificPolicy(shallowEvent, fullConfig) {
     assertQuietPolicy(shallowConfig, fullConfig);
 
     const expectedRuleCounts = new Map([
-        ['.github/renovate.json5', 13],
-        ['pnpm.json5', 16],
-        ['default.json', 13],
-        ['quiet.json5', 13],
-        ['renovate-config.json', 13],
-        ['safe.json', 14],
-        ['theme.json5', 15]
+        ['.github/renovate.json5', 14],
+        ['pnpm.json5', 17],
+        ['default.json', 14],
+        ['quiet.json5', 14],
+        ['renovate-config.json', 14],
+        ['safe.json', 15],
+        ['theme.json5', 16]
     ]);
     assert.equal(shallowConfig.packageRules.length, expectedRuleCounts.get(configFile));
 

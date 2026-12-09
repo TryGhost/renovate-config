@@ -197,6 +197,75 @@
                 "* * * * 0"
             ]
         },
+        // Test, lint and format tooling never ships in a repo's runtime code,
+        // so one weekly PR can take all its non-major updates. Placed after
+        // the oxc and vitest rules, so those fold into this group too.
+        // `@types/*` stays in the "Types packages" group: consumers pair some
+        // type packages with their runtime, and a Sunday schedule here would
+        // split those pairs. Only package.json dependencies and the default
+        // pnpm catalog match: named catalogs hold deliberate version lanes,
+        // and overrides change resolution repo-wide.
+        {
+            "description": "Weekly non-major test, lint and format tooling updates",
+            "matchDatasources": [
+                "npm"
+            ],
+            "matchDepTypes": [
+                "dependencies",
+                "devDependencies",
+                "peerDependencies",
+                "pnpm.catalog.default"
+            ],
+            "matchUpdateTypes": [
+                "minor",
+                "patch"
+            ],
+            "matchPackageNames": [
+                // Test runners and helpers
+                "vitest",
+                "@vitest/**",
+                "vitest-browser-react",
+                "@playwright/test",
+                "playwright",
+                "@testing-library/**",
+                "msw",
+                "nock",
+                "mocha",
+                "c8",
+                "jest",
+                "supertest",
+                "sinon",
+                // Lint and format
+                "eslint",
+                "@eslint/**",
+                "eslint-plugin-*",
+                // Versioned with the storybook monorepo
+                "!eslint-plugin-storybook",
+                "typescript-eslint",
+                "@typescript-eslint/**",
+                "globals",
+                "oxlint",
+                "oxfmt",
+                "@oxlint/**",
+                "prettier",
+                "stylelint",
+                "html-validate",
+                "markdownlint-cli2",
+                "remark-cli",
+                "remark-validate-links",
+                // Repo checks and hooks
+                "knip",
+                "dependency-cruiser",
+                "lint-staged",
+                "husky",
+                "secretlint",
+                "@secretlint/**"
+            ],
+            "groupName": "Test and lint tooling",
+            "schedule": [
+                "* * * * 0"
+            ]
+        },
         // Pin @elastic/elasticsearch and @elastic/transport to v8 — production
         // runs ElasticSearch 8 (ref INC-275). Renovate will not propose v9
         // bumps until this rule is lifted.
